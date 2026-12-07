@@ -10,7 +10,7 @@ export const NODES = [
   { id: 'vesta', name: 'VESTA', x: 214, y: 146, kind: 'ICE MOON', finds: 'ICE CORES', salvage: 4 },
   { id: 'orpheus', name: 'ORPHEUS', x: 212, y: 356, kind: 'DERELICT', finds: 'HULL PLATE 7', salvage: 4 },
   { id: 'halo', name: 'HALO', x: 330, y: 250, kind: 'DUST VEIL', finds: 'DUST GRAIN', salvage: 6 },
-  { id: 'nadir', name: 'NADIR', x: 432, y: 118, kind: 'FROZEN SEA', finds: 'BRINE WELL', salvage: 9 },
+  { id: 'nadir', name: 'NADIR', x: 432, y: 118, kind: 'FROZEN SEA', finds: 'BRINE WELL', salvage: 12 },
   { id: 'talos', name: 'TALOS', x: 444, y: 372, kind: 'RUIN', finds: 'GATE STONE', salvage: 6 },
   { id: 'relay', name: 'THE RELAY', x: 566, y: 246, kind: 'RELAY', finds: 'RELAY CORE', salvage: 9 },
 ];
@@ -49,6 +49,31 @@ export function costBetween(a, b) {
     if ((x === a && y === b) || (x === b && y === a)) return cost;
   }
   return null;
+}
+
+/**
+ * Cheapest fuel from `id` back to Kepler over the lane graph. This is a real
+ * constraint, not a decoration: the run only ends when the ship docks again.
+ */
+export function homeCost(id) {
+  if (id === 'kepler') return 0;
+  const best = new Map(NODES.map((n) => [n.id, Infinity]));
+  best.set(id, 0);
+  const open = [id];
+  while (open.length) {
+    let at = open[0];
+    for (const c of open) if (best.get(c) < best.get(at)) at = c;
+    open.splice(open.indexOf(at), 1);
+    const here = best.get(at);
+    for (const { node, cost } of neighbors(at)) {
+      const next = here + cost;
+      if (next < best.get(node.id)) {
+        best.set(node.id, next);
+        if (!open.includes(node.id)) open.push(node.id);
+      }
+    }
+  }
+  return best.get('kepler');
 }
 
 /** Fuel burned as light years, one decimal: 8 fuel is 4.0 ly. */

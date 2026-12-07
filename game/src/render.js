@@ -1,7 +1,7 @@
 // Every pixel of Deep Field: the chart on the left, the instrument panel on the right, the scan
 // card over both. No image assets and no network: stars, lanes, rings and type are drawn here.
 import { W, H, MAP_W, C, F } from './theme.js';
-import { NODES, EDGES, byId, neighbors, costBetween, lightYears } from './map.js';
+import { NODES, EDGES, byId, neighbors, costBetween, homeCost, lightYears } from './map.js';
 import { FUEL_MAX, QUOTA } from './world.js';
 
 // A fixed star field, the same every run and every screenshot.
@@ -222,6 +222,7 @@ function routeRows(w) {
       id,
       name: id === 'relay' && !w.scanned.has(id) ? 'SIGNAL' : n.name,
       cost: costBetween(w.at, id),
+      back: homeCost(id),
       salvage: n.salvage,
     };
   });
@@ -248,18 +249,22 @@ function drawPanel(ctx, w) {
   text(ctx, done ? 'RETURN TO KEPLER' : 'SURVEY 3 SITES', x, 170, F.task2, C.ink);
   text(ctx, done ? 'DOCK TO FINISH' : `${w.scans} OF ${QUOTA} FOUND`, x, 200, F.task, C.dim);
 
+  // Each destination now carries its own way home: fuel 33, jump 12, back 29
+  // is a real "you cannot return until you scan" decision, not a stat.
   routeRows(w).forEach((t, i) => {
-    const y = 254 + i * 36;
+    const y = 250 + i * 62;
     text(ctx, t.name, x, y, F.task2, C.amber);
-    const meta = t.cost === null ? 'NO LANE' : `JUMP ${t.cost} · +${t.salvage} FUEL`;
-    text(ctx, meta, x + 248, y, F.body, t.cost === null ? C.danger : C.dim, 'right');
+    const meta = t.cost === null
+      ? 'NO LANE'
+      : `${t.cost} OUT · ${t.back} BACK · +${t.salvage} FUEL`;
+    text(ctx, meta, x, y + 24, F.body, t.cost === null ? C.danger : C.dim);
   });
 
   if (w.log.length === 0) {
-    text(ctx, 'NOTHING YET', x, 350, F.body, C.faint);
+    text(ctx, 'NOTHING YET', x, 372, F.body, C.faint);
   } else {
     w.log.slice(0, 3).forEach((f, i) => {
-      text(ctx, `${f.name} — ${f.finds}`, x, 350 + i * 24, F.body, i === 0 ? C.ink : C.dim);
+      text(ctx, `${f.name} — ${f.finds}`, x, 372 + i * 24, F.body, i === 0 ? C.ink : C.dim);
     });
   }
 
