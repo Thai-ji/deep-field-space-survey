@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Field</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #02040a; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  /* One 2:1 logical frame, letterboxed to whatever window it is opened in. */
+  #game { width: min(100vw, 200vh); aspect-ratio: 2 / 1; height: auto; display: block; background: #05070c; }
+</style>
+</head>
+<body>
+<canvas id="game" width="960" height="480" aria-label="Deep Field: survey three sites and return to Kepler"></canvas>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
