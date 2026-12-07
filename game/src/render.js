@@ -275,7 +275,7 @@ function drawPanel(ctx, w) {
     text(ctx, 'NOTHING YET', x, 372, F.body, C.faint);
   } else {
     w.log.slice(0, 3).forEach((f, i) => {
-      text(ctx, `${f.name} — ${f.finds}`, x, 372 + i * 24, F.body20, i === 0 ? C.ink : C.dim);
+      text(ctx, `${f.name} — ${f.finds}`, x, 372 + i * 24, F.log, i === 0 ? C.ink : C.dim);
     });
   }
 

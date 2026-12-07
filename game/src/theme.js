@@ -27,7 +27,7 @@ export const F = {
   label: `600 15px ${stack}`,
   node: `600 15px ${stack}`,
   body: `18px ${stack}`,
-  body20: `20px ${stack}`,
+  log: `21px ${stack}`,
   bodyBold: `600 18px ${stack}`,
   task: `600 21px ${stack}`,
   task2: `600 26px ${stack}`,
