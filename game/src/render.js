@@ -151,13 +151,15 @@ function drawNodes(ctx, w) {
       ctx.lineWidth = 1;
       circle(ctx, n.x, n.y, 11);
     } else if (n.id !== 'relay') {
-      // Charted but not surveyed: an empty ring, no name yet on the instrument.
-      ctx.save();
-      ctx.setLineDash([3, 4]);
-      ctx.strokeStyle = C.faint;
+      // Charted but not surveyed: a dark bead in a faint ring, so the site exists on the chart
+      // without being mistaken for the unknown "?" or for a missing drawing.
+      ctx.fillStyle = '#0b1524';
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(126, 147, 170, 0.55)';
       ctx.lineWidth = 1;
-      circle(ctx, n.x, n.y, 7);
-      ctx.restore();
+      circle(ctx, n.x, n.y, 9);
     }
 
     if (!(n.id === 'relay' && !scanned)) {
@@ -249,7 +251,7 @@ function drawPanel(ctx, w) {
   routeRows(w).forEach((t, i) => {
     const y = 254 + i * 36;
     text(ctx, t.name, x, y, F.task2, C.amber);
-    const meta = t.cost === null ? 'NO LANE' : `JUMP ${t.cost} · +${t.salvage}`;
+    const meta = t.cost === null ? 'NO LANE' : `JUMP ${t.cost} · +${t.salvage} FUEL`;
     text(ctx, meta, x + 248, y, F.body, t.cost === null ? C.danger : C.dim, 'right');
   });
 
@@ -306,8 +308,14 @@ function drawCard(ctx, found) {
 }
 
 function drawEnd(ctx, w) {
-  // The end card is its own frame: the chart stays as a ghost, the panel steps out.
-  ctx.fillStyle = 'rgba(5, 7, 12, 0.93)';
+  // The end frame keeps the chart: the flown route and the scanned sites must still be visible,
+  // so the run reads as a loop that closed, not as a blank card.
+  ctx.fillStyle = 'rgba(5, 7, 12, 0.52)';
+  ctx.fillRect(0, 0, W, H);
+  const shade = ctx.createRadialGradient(480, 226, 24, 480, 226, 300);
+  shade.addColorStop(0, 'rgba(5, 7, 12, 0.62)');
+  shade.addColorStop(1, 'rgba(5, 7, 12, 0)');
+  ctx.fillStyle = shade;
   ctx.fillRect(0, 0, W, H);
   text(ctx, 'SECTOR 7 · SURVEY LOG', 480, 142, F.label, C.dim, 'center');
   ctx.strokeStyle = C.amberDeep;
