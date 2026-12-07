@@ -123,12 +123,6 @@ function drawNodes(ctx, w) {
     const here = w.at === n.id;
     const targeted = routeRows(w).some((r) => r.id === n.id) || w.hover === n.id;
 
-    if (targeted && !here) {
-      ctx.strokeStyle = C.ring;
-      ctx.lineWidth = 1;
-      circle(ctx, n.x, n.y, 16);
-    }
-
     if (n.id === 'relay' && !scanned) {
       // The one site off the chart: two dashed rings, no name.
       ctx.save();
@@ -160,6 +154,18 @@ function drawNodes(ctx, w) {
       ctx.strokeStyle = 'rgba(126, 147, 170, 0.55)';
       ctx.lineWidth = 1;
       circle(ctx, n.x, n.y, 9);
+    }
+
+    // The two destinations worth choosing must be the brightest things on the chart, not the
+    // darkest: at 768 px a 1px faint ring read as 10 lit pixels against VESTA's 100.
+    if (targeted && !here) {
+      ctx.strokeStyle = C.amber;
+      ctx.lineWidth = 2;
+      circle(ctx, n.x, n.y, 17);
+      ctx.fillStyle = C.amber;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 4, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     if (!(n.id === 'relay' && !scanned)) {
@@ -289,7 +295,7 @@ function drawCard(ctx, found) {
   ctx.lineTo(810, 150);
   ctx.stroke();
 
-  text(ctx, 'BEFORE', 150, 192, F.task, C.dim);
+  text(ctx, 'BEFORE', 150, 192, F.cardMeta, C.dim);
   ctx.save();
   ctx.setLineDash([4, 5]);
   ctx.strokeStyle = C.faint;
@@ -297,7 +303,7 @@ function drawCard(ctx, found) {
   circle(ctx, 280, 268, 56);
   ctx.restore();
   text(ctx, '?', 280, 269, F.big, C.faint, 'center', 'middle');
-  text(ctx, 'NO DATA', 280, 352, F.task, C.dim, 'center');
+  text(ctx, 'NO DATA', 280, 352, F.cardMeta, C.dim, 'center');
 
   ctx.strokeStyle = C.edge;
   ctx.beginPath();
@@ -305,11 +311,11 @@ function drawCard(ctx, found) {
   ctx.lineTo(455, 392);
   ctx.stroke();
 
-  text(ctx, 'AFTER', 485, 192, F.task, C.dim);
+  text(ctx, 'AFTER', 485, 192, F.cardMeta, C.dim);
   text(ctx, found.name, 485, 246, F.cardName, C.amber);
-  text(ctx, found.kind, 485, 292, F.cardFinds, C.dim);
+  text(ctx, found.kind, 485, 292, F.cardName, C.dim);
   text(ctx, found.finds, 485, 336, F.cardFinds, C.ink);
-  text(ctx, `+${found.salvage} FUEL`, 485, 382, F.cardMeta, C.cyan);
+  text(ctx, `+${found.salvage} FUEL`, 485, 384, F.cardName, C.cyan);
 }
 
 function drawEnd(ctx, w) {
