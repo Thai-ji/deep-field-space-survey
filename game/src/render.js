@@ -48,8 +48,8 @@ export function draw(ctx, w) {
   }
   drawShip(ctx, w);
   drawTitle(ctx);
-  drawPanel(ctx, w);
   if (w.card) drawCard(ctx, w.card);
+  else drawPanel(ctx, w);
 }
 
 function drawTitle(ctx) {
@@ -121,7 +121,7 @@ function drawNodes(ctx, w) {
   for (const n of NODES) {
     const scanned = w.scanned.has(n.id);
     const here = w.at === n.id;
-    const targeted = w.target === n.id || w.hover === n.id;
+    const targeted = routeRows(w).some((r) => r.id === n.id) || w.hover === n.id;
 
     if (targeted && !here) {
       ctx.strokeStyle = C.ring;
@@ -163,7 +163,6 @@ function drawNodes(ctx, w) {
     if (!(n.id === 'relay' && !scanned)) {
       const y = here ? n.y + 32 : n.y + 26;
       text(ctx, n.name, n.x, y, F.node, scanned ? C.ink : C.dim, 'center');
-      if (scanned) text(ctx, n.kind, n.x, y + 18, F.label, C.dim, 'center');
     }
   }
 }
@@ -211,6 +210,21 @@ function drawShip(ctx, w) {
   ctx.restore();
 }
 
+// Two destinations, each with its own price and its own first-scan return.
+// This is the whole depth argument on the cover: near-and-thin vs far-and-rich.
+function routeRows(w) {
+  const ids = Array.isArray(w.targets) && w.targets.length ? w.targets : neighbors(w.at).map((l) => l.node.id);
+  return ids.slice(0, 2).map((id) => {
+    const n = byId(id);
+    return {
+      id,
+      name: id === 'relay' && !w.scanned.has(id) ? 'SIGNAL' : n.name,
+      cost: costBetween(w.at, id),
+      salvage: n.salvage,
+    };
+  });
+}
+
 function drawPanel(ctx, w) {
   const x = 664;
   ctx.fillStyle = C.panel;
@@ -222,85 +236,73 @@ function drawPanel(ctx, w) {
   ctx.lineTo(MAP_W + 0.5, H);
   ctx.stroke();
 
-  text(ctx, 'FUEL', x, 42, F.label, C.dim);
+  // Bare numbers, no 8.8px cap words: at 768 px they were noise.
   const fuel = String(Math.round(w.fuel));
-  text(ctx, fuel, x, 110, F.num, C.amber);
+  text(ctx, fuel, x, 108, F.num, C.amber);
   const fuelWidth = ctx.measureText(fuel).width;
-  text(ctx, `/ ${FUEL_MAX}`, x + fuelWidth + 10, 110, F.numSmall, C.dim);
+  text(ctx, `/ ${FUEL_MAX}`, x + fuelWidth + 10, 108, F.numSmall, C.dim);
 
-  text(ctx, 'TASK', x, 164, F.label, C.dim);
   const done = w.scans >= QUOTA;
-  text(ctx, done ? 'RETURN TO KEPLER' : 'SURVEY 3 SITES', x, 194, F.task, C.ink);
-  text(ctx, done ? 'DOCK TO FINISH' : `${w.scans} OF ${QUOTA} FOUND`, x, 220, F.label, C.dim);
+  text(ctx, done ? 'RETURN TO KEPLER' : 'SURVEY 3 SITES', x, 170, F.task2, C.ink);
+  text(ctx, done ? 'DOCK TO FINISH' : `${w.scans} OF ${QUOTA} FOUND`, x, 200, F.task, C.dim);
 
-  text(ctx, 'TARGET', x, 268, F.label, C.dim);
-  const targetId = w.hover ?? w.target;
-  const target = targetId ? byId(targetId) : null;
-  if (target) {
-    const cost = costBetween(w.at, target.id);
-    const name = !w.scanned.has(target.id) && target.id === 'relay' ? 'UNKNOWN SIGNAL' : target.name;
-    text(ctx, name, x, 298, F.task, C.amber);
-    const meta = cost === null ? 'NO LANE' : `${lightYears(cost)} ly · ${cost} fuel`;
-    text(ctx, meta, x, 324, F.body, cost === null ? C.danger : C.dim);
-  } else {
-    text(ctx, 'PICK A STAR', x, 298, F.task, C.dim);
-    text(ctx, 'CLICK A LINKED SITE', x, 324, F.body, C.dim);
-  }
+  routeRows(w).forEach((t, i) => {
+    const y = 254 + i * 36;
+    text(ctx, t.name, x, y, F.task2, C.amber);
+    const meta = t.cost === null ? 'NO LANE' : `JUMP ${t.cost} · +${t.salvage}`;
+    text(ctx, meta, x + 248, y, F.body, t.cost === null ? C.danger : C.dim, 'right');
+  });
 
-  text(ctx, 'FINDS', x, 368, F.label, C.dim);
   if (w.log.length === 0) {
-    text(ctx, 'NOTHING YET', x, 394, F.label, C.faint);
+    text(ctx, 'NOTHING YET', x, 350, F.body, C.faint);
   } else {
     w.log.slice(0, 3).forEach((f, i) => {
-      text(ctx, f.name, x, 394 + i * 24, F.label, C.ink);
-      text(ctx, f.finds, x + 92, 394 + i * 24, F.label, C.dim);
+      text(ctx, `${f.name} — ${f.finds}`, x, 350 + i * 24, F.body, i === 0 ? C.ink : C.dim);
     });
   }
 
-  // No standing hint down here: it was noise at 768 px. The one hint lives under the title.
-  if (w.note) text(ctx, w.note, x, 466, F.label, C.danger);
+  if (w.note) text(ctx, w.note, x, 460, F.body, C.danger);
 }
 
 function drawCard(ctx, found) {
   ctx.fillStyle = C.shade;
   ctx.fillRect(0, 0, W, H);
 
+  // 50% -> 75% of the frame: on a 960-wide sheet this card shrinks to 0.4x.
   ctx.fillStyle = C.panel;
-  ctx.fillRect(170, 80, 620, 320);
+  ctx.fillRect(120, 66, 720, 348);
   ctx.strokeStyle = C.edge;
   ctx.lineWidth = 1;
-  ctx.strokeRect(170.5, 80.5, 619, 319);
+  ctx.strokeRect(120.5, 66.5, 719, 347);
 
-  text(ctx, 'SCAN COMPLETE', 190, 132, F.title, C.ink);
+  text(ctx, 'SCAN COMPLETE', 150, 128, F.cardTitle, C.ink);
   ctx.strokeStyle = C.edge;
   ctx.beginPath();
-  ctx.moveTo(190, 152);
-  ctx.lineTo(770, 152);
+  ctx.moveTo(150, 150);
+  ctx.lineTo(810, 150);
   ctx.stroke();
 
-  text(ctx, 'BEFORE', 200, 186, F.label, C.dim);
+  text(ctx, 'BEFORE', 150, 192, F.task, C.dim);
   ctx.save();
   ctx.setLineDash([4, 5]);
   ctx.strokeStyle = C.faint;
   ctx.lineWidth = 1;
-  circle(ctx, 300, 252, 34);
+  circle(ctx, 280, 268, 56);
   ctx.restore();
-  text(ctx, '?', 300, 252, F.title, C.faint, 'center', 'middle');
-  text(ctx, 'NO DATA', 300, 314, F.label, C.dim, 'center');
+  text(ctx, '?', 280, 269, F.big, C.faint, 'center', 'middle');
+  text(ctx, 'NO DATA', 280, 352, F.task, C.dim, 'center');
 
   ctx.strokeStyle = C.edge;
   ctx.beginPath();
-  ctx.moveTo(470, 176);
-  ctx.lineTo(470, 360);
+  ctx.moveTo(455, 176);
+  ctx.lineTo(455, 392);
   ctx.stroke();
 
-  text(ctx, 'AFTER', 490, 186, F.label, C.dim);
-  text(ctx, found.name, 490, 222, F.task, C.amber);
-  text(ctx, found.kind, 490, 248, F.body, C.dim);
-  text(ctx, found.finds, 490, 288, F.task, C.ink);
-  text(ctx, `+${found.salvage} FUEL`, 490, 314, F.bodyBold, C.cyan);
-
-  text(ctx, 'CLICK TO CONTINUE', 480, 372, F.label, C.dim, 'center');
+  text(ctx, 'AFTER', 485, 192, F.task, C.dim);
+  text(ctx, found.name, 485, 246, F.cardName, C.amber);
+  text(ctx, found.kind, 485, 292, F.cardFinds, C.dim);
+  text(ctx, found.finds, 485, 336, F.cardFinds, C.ink);
+  text(ctx, `+${found.salvage} FUEL`, 485, 382, F.cardMeta, C.cyan);
 }
 
 function drawEnd(ctx, w) {
@@ -315,12 +317,10 @@ function drawEnd(ctx, w) {
   ctx.lineTo(540, 160);
   ctx.stroke();
   if (w.phase === 'won') {
-    text(ctx, 'SURVEY COMPLETE', 480, 214, F.big, C.amber, 'center');
-    text(ctx, `${w.scans} SITES · ${Math.round(w.fuel)} FUEL LEFT`, 480, 252, F.task, C.ink, 'center');
-    text(ctx, 'R TO FLY AGAIN', 480, 312, F.body, C.dim, 'center');
+    text(ctx, 'SURVEY COMPLETE', 480, 224, F.big, C.amber, 'center');
+    text(ctx, `${w.scans} SITES · ${Math.round(w.fuel)} FUEL LEFT`, 480, 272, F.task, C.ink, 'center');
   } else {
-    text(ctx, 'OUT OF FUEL', 480, 200, F.big, C.danger, 'center');
-    text(ctx, `STRANDED AT ${byId(w.at).name}`, 480, 252, F.task, C.ink, 'center');
-    text(ctx, 'R TO TRY AGAIN', 480, 312, F.body, C.dim, 'center');
+    text(ctx, 'OUT OF FUEL', 480, 224, F.big, C.danger, 'center');
+    text(ctx, `STRANDED AT ${byId(w.at).name}`, 480, 272, F.task, C.ink, 'center');
   }
 }

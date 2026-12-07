@@ -10,7 +10,7 @@ export const NODES = [
   { id: 'vesta', name: 'VESTA', x: 214, y: 146, kind: 'ICE MOON', finds: 'ICE CORES', salvage: 4 },
   { id: 'orpheus', name: 'ORPHEUS', x: 212, y: 356, kind: 'DERELICT', finds: 'HULL PLATE 7', salvage: 4 },
   { id: 'halo', name: 'HALO', x: 330, y: 250, kind: 'DUST VEIL', finds: 'DUST GRAIN', salvage: 6 },
-  { id: 'nadir', name: 'NADIR', x: 432, y: 118, kind: 'FROZEN SEA', finds: 'BRINE WELL', salvage: 7 },
+  { id: 'nadir', name: 'NADIR', x: 432, y: 118, kind: 'FROZEN SEA', finds: 'BRINE WELL', salvage: 9 },
   { id: 'talos', name: 'TALOS', x: 444, y: 372, kind: 'RUIN', finds: 'GATE STONE', salvage: 6 },
   { id: 'relay', name: 'THE RELAY', x: 566, y: 246, kind: 'RELAY', finds: 'RELAY CORE', salvage: 9 },
 ];
@@ -20,7 +20,7 @@ export const EDGES = [
   ['kepler', 'orpheus', 8],
   ['vesta', 'halo', 9],
   ['orpheus', 'halo', 9],
-  ['halo', 'nadir', 10],
+  ['halo', 'nadir', 12],
   ['halo', 'talos', 10],
   ['nadir', 'talos', 8],
   ['nadir', 'relay', 12],

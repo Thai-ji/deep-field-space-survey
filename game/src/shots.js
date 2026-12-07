@@ -10,15 +10,16 @@ const HALO_FIND = { id: 'halo', name: 'HALO', kind: 'DUST VEIL', finds: 'DUST GR
 export function stage(w, name) {
   reset(w);
   if (name === 'cover') {
-    // One site already scanned, the next hop named with its distance and fuel cost.
-    w.at = 'vesta';
-    w.scanned = new Set(['kepler', 'vesta']);
-    w.scans = 1;
-    w.fuel = 36;
-    w.log = [VESTA_FIND];
-    w.target = 'halo';
-    w.dir = { x: 1, y: -1 };
-    w.trail = ['kepler', 'vesta'];
+    // Two scans in, at Halo: two ways on, and one of them is richer and dearer. This is the
+    // frame that has to say "near and cheap" vs "far and deep" without a second info band.
+    w.at = 'halo';
+    w.scanned = new Set(['kepler', 'vesta', 'halo']);
+    w.scans = 2;
+    w.fuel = 33;
+    w.log = [HALO_FIND, VESTA_FIND];
+    w.targets = ['nadir', 'talos'];
+    w.dir = { x: 116, y: 104 };
+    w.trail = ['kepler', 'vesta', 'halo'];
   } else if (name === 'scan') {
     // The scan card, open on the second find: the before/after frame.
     w.at = 'orpheus';
@@ -27,7 +28,7 @@ export function stage(w, name) {
     w.fuel = 28;
     w.log = [ORPHEUS_FIND, HALO_FIND];
     w.card = ORPHEUS_FIND;
-    w.target = 'kepler';
+    w.targets = ['kepler', 'halo'];
     w.dir = { x: -1, y: 1 };
     w.trail = ['kepler', 'vesta', 'halo', 'orpheus'];
   } else if (name === 'end') {
