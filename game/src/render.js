@@ -188,12 +188,25 @@ function drawShip(ctx, w) {
   ctx.closePath();
   ctx.fillStyle = '#0a1626';
   ctx.fill();
-  ctx.strokeStyle = '#9df1ff';
-  ctx.lineWidth = 2;
+  // A soft glow on the edge, then a bright rim: the hull survives the 0.8x sheet.
+  ctx.shadowColor = 'rgba(111, 227, 255, 0.8)';
+  ctx.shadowBlur = 6;
+  ctx.strokeStyle = '#c8f6ff';
+  ctx.lineWidth = 2.2;
   ctx.stroke();
+  // Two short fins off the tail: the silhouette reads as a craft, not a cursor.
+  ctx.beginPath();
+  ctx.moveTo(-6, 7);
+  ctx.lineTo(-13, 12);
+  ctx.moveTo(-6, -7);
+  ctx.lineTo(-13, -12);
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = 'transparent';
   ctx.fillStyle = C.cyan;
   ctx.beginPath();
-  ctx.arc(-11, 0, 1.6, 0, Math.PI * 2);
+  ctx.arc(4, 0, 1.7, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
