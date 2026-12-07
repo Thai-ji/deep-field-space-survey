@@ -1,5 +1,9 @@
 # Deep Field
 
+[![make.fun space exploration](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+[![make.fun rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/Thai-ji/deep-field-space-survey/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+[![make.fun reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/Thai-ji/deep-field-space-survey/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+
 A small space-survey game for the browser, made for the *Make the best space exploration game*
 competition. One run takes about a minute: fly between seven charted sites, scan three of them,
 and get your ship back to Kepler before the fuel runs out.
