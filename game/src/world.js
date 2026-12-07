@@ -19,6 +19,7 @@ export function createWorld() {
     hover: null,
     dir: { x: 1, y: 0 },
     note: '',
+    trail: [START],
   };
   return w;
 }
@@ -35,6 +36,7 @@ export function reset(w) {
   w.hover = null;
   w.dir = { x: 1, y: 0 };
   w.note = '';
+  w.trail = [START];
   return w;
 }
 
@@ -69,6 +71,7 @@ export function travel(w, id) {
   const cost = costBetween(w.at, id);
   w.dir = { x: to.x - from.x, y: to.y - from.y };
   w.at = id;
+  w.trail.push(id);
   w.fuel -= cost;
 
   let found = null;

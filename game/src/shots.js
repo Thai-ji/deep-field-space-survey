@@ -18,6 +18,7 @@ export function stage(w, name) {
     w.log = [VESTA_FIND];
     w.target = 'halo';
     w.dir = { x: 1, y: -1 };
+    w.trail = ['kepler', 'vesta'];
   } else if (name === 'scan') {
     // The scan card, open on the second find: the before/after frame.
     w.at = 'orpheus';
@@ -28,6 +29,7 @@ export function stage(w, name) {
     w.card = ORPHEUS_FIND;
     w.target = 'kepler';
     w.dir = { x: -1, y: 1 };
+    w.trail = ['kepler', 'vesta', 'halo', 'orpheus'];
   } else if (name === 'end') {
     // Three sites surveyed and the ship back at Kepler.
     w.at = 'kepler';
@@ -37,6 +39,7 @@ export function stage(w, name) {
     w.log = [ORPHEUS_FIND, HALO_FIND, VESTA_FIND];
     w.phase = 'won';
     w.dir = { x: -1, y: 0 };
+    w.trail = ['kepler', 'vesta', 'halo', 'orpheus', 'kepler'];
   }
   return w;
 }

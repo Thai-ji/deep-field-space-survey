@@ -12,8 +12,8 @@ const STARS = (() => {
     return seed / 4294967296;
   };
   const out = [];
-  for (let i = 0; i < 170; i += 1) {
-    out.push({ x: next() * MAP_W, y: next() * H, r: 0.3 + next() * 1.1, a: 0.12 + next() * 0.5 });
+  for (let i = 0; i < 260; i += 1) {
+    out.push({ x: next() * MAP_W, y: next() * H, r: 0.3 + next() * 1.2, a: 0.16 + next() * 0.5 });
   }
   return out;
 })();
@@ -37,8 +37,10 @@ export function draw(ctx, w) {
   ctx.fillStyle = C.space;
   ctx.fillRect(0, 0, W, H);
 
+  drawNebula(ctx);
   drawStars(ctx);
   drawLanes(ctx, w);
+  drawTrail(ctx, w);
   drawNodes(ctx, w);
   if (w.phase === 'won' || w.phase === 'lost') {
     drawEnd(ctx, w);
@@ -52,7 +54,41 @@ export function draw(ctx, w) {
 
 function drawTitle(ctx) {
   text(ctx, 'DEEP FIELD', 28, 46, F.brand, C.ink);
-  text(ctx, 'SECTOR 7 · SURVEY RUN', 28, 68, F.label, C.dim);
+  text(ctx, 'SECTOR 7 · CLICK A LINKED STAR TO FLY', 28, 70, F.label, C.dim);
+}
+
+// Three soft clouds behind the chart, so the left half reads as sky and not as a black table.
+// Fixed, faint, never interactive: no gameplay meaning is encoded here.
+function drawNebula(ctx) {
+  const clouds = [
+    [250, 180, 260, '44, 86, 140', 0.16],
+    [470, 320, 240, '96, 58, 138', 0.12],
+    [120, 410, 220, '36, 110, 120', 0.09],
+  ];
+  for (const [x, y, r, rgb, alpha] of clouds) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+    g.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, MAP_W, H);
+  }
+}
+
+// The route already flown: a dotted wake along every lane in `trail`, behind the markers.
+function drawTrail(ctx, w) {
+  const trail = w.trail ?? [];
+  ctx.fillStyle = 'rgba(111, 227, 255, 0.3)';
+  for (let i = 1; i < trail.length; i += 1) {
+    const a = byId(trail[i - 1]);
+    const b = byId(trail[i]);
+    const steps = Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / 11);
+    for (let k = 1; k < steps; k += 1) {
+      const t = k / steps;
+      ctx.beginPath();
+      ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 }
 
 function drawStars(ctx) {
@@ -138,16 +174,26 @@ function drawShip(ctx, w) {
   const len = Math.hypot(d.x, d.y) || 1;
   const angle = Math.atan2(d.y / len, d.x / len);
   ctx.save();
-  // Sit on the ring pointing outward, so the hull never covers the site label.
-  ctx.translate(n.x + Math.cos(angle) * 16, n.y + Math.sin(angle) * 16);
+  ctx.translate(n.x, n.y);
   ctx.rotate(angle);
+  // A thin halo, then a hull with a bright edge: at 768 px this must read as a ship, not a dot.
+  ctx.strokeStyle = 'rgba(111, 227, 255, 0.3)';
+  ctx.lineWidth = 1;
+  circle(ctx, 0, 0, 14);
+  ctx.beginPath();
+  ctx.moveTo(15, 0);
+  ctx.lineTo(-10, 8);
+  ctx.lineTo(-5, 0);
+  ctx.lineTo(-10, -8);
+  ctx.closePath();
+  ctx.fillStyle = '#0a1626';
+  ctx.fill();
+  ctx.strokeStyle = '#9df1ff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = C.cyan;
   ctx.beginPath();
-  ctx.moveTo(11, 0);
-  ctx.lineTo(-7, 6);
-  ctx.lineTo(-4, 0);
-  ctx.lineTo(-7, -6);
-  ctx.closePath();
+  ctx.arc(-11, 0, 1.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -198,8 +244,8 @@ function drawPanel(ctx, w) {
     });
   }
 
+  // No standing hint down here: it was noise at 768 px. The one hint lives under the title.
   if (w.note) text(ctx, w.note, x, 466, F.label, C.danger);
-  else text(ctx, 'CLICK A LINKED STAR · R RESTART', x, 466, F.label, C.faint);
 }
 
 function drawCard(ctx, found) {
