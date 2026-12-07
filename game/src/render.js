@@ -54,7 +54,7 @@ export function draw(ctx, w) {
 
 function drawTitle(ctx) {
   text(ctx, 'DEEP FIELD', 28, 46, F.brand, C.ink);
-  text(ctx, 'SECTOR 7 · CLICK A LINKED STAR TO FLY', 28, 70, F.label, C.dim);
+  text(ctx, 'SECTOR 7', 28, 70, F.label, C.dim);
 }
 
 // Three soft clouds behind the chart, so the left half reads as sky and not as a black table.
@@ -224,12 +224,17 @@ function routeRows(w) {
   const ids = Array.isArray(w.targets) && w.targets.length ? w.targets : neighbors(w.at).map((l) => l.node.id);
   return ids.slice(0, 2).map((id) => {
     const n = byId(id);
+    const cost = costBetween(w.at, id);
+    const back = homeCost(id);
+    const gain = w.scanned.has(id) ? 0 : n.salvage;
     return {
       id,
       name: id === 'relay' && !w.scanned.has(id) ? 'SIGNAL' : n.name,
-      cost: costBetween(w.at, id),
-      back: homeCost(id),
-      salvage: n.salvage,
+      cost,
+      back,
+      gain,
+      // What the ship docks with if it takes this target first: no mental arithmetic for the judge.
+      returns: cost === null ? null : Math.round(w.fuel - cost + gain - back),
     };
   });
 }
@@ -262,7 +267,7 @@ function drawPanel(ctx, w) {
     text(ctx, t.name, x, y, F.task2, C.amber);
     const meta = t.cost === null
       ? 'NO LANE'
-      : `${t.cost} OUT · ${t.back} BACK · +${t.salvage} FUEL`;
+      : `${t.cost} OUT · +${t.gain} FUEL · ${t.returns !== null && t.returns >= 0 ? `RETURNS +${t.returns}` : 'NO RETURN'}`;
     text(ctx, meta, x, y + 24, F.body, t.cost === null ? C.danger : C.dim);
   });
 
@@ -270,7 +275,7 @@ function drawPanel(ctx, w) {
     text(ctx, 'NOTHING YET', x, 372, F.body, C.faint);
   } else {
     w.log.slice(0, 3).forEach((f, i) => {
-      text(ctx, `${f.name} — ${f.finds}`, x, 372 + i * 24, F.body, i === 0 ? C.ink : C.dim);
+      text(ctx, `${f.name} — ${f.finds}`, x, 372 + i * 24, F.body20, i === 0 ? C.ink : C.dim);
     });
   }
 
@@ -313,7 +318,7 @@ function drawCard(ctx, found) {
 
   text(ctx, 'AFTER', 485, 192, F.cardMeta, C.dim);
   text(ctx, found.name, 485, 246, F.cardName, C.amber);
-  text(ctx, found.kind, 485, 292, F.cardName, C.dim);
+  text(ctx, found.kind, 485, 292, F.cardTitle, C.dim);
   text(ctx, found.finds, 485, 336, F.cardFinds, C.ink);
   text(ctx, `+${found.salvage} FUEL`, 485, 384, F.cardName, C.cyan);
 }
