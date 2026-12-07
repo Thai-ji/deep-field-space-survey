@@ -77,15 +77,15 @@ function drawNebula(ctx) {
 // The route already flown: a dotted wake along every lane in `trail`, behind the markers.
 function drawTrail(ctx, w) {
   const trail = w.trail ?? [];
-  ctx.fillStyle = 'rgba(111, 227, 255, 0.3)';
+  ctx.fillStyle = 'rgba(150, 236, 255, 0.45)';
   for (let i = 1; i < trail.length; i += 1) {
     const a = byId(trail[i - 1]);
     const b = byId(trail[i]);
-    const steps = Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / 11);
+    const steps = Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / 10);
     for (let k = 1; k < steps; k += 1) {
       const t = k / steps;
       ctx.beginPath();
-      ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 1.5, 0, Math.PI * 2);
+      ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 1.9, 0, Math.PI * 2);
       ctx.fill();
     }
   }
